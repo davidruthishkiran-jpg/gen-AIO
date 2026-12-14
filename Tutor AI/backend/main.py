@@ -1,14 +1,33 @@
 from fastapi import FastAPI
-from controllers.authController import router as AuthRouter
+from controllers.init import *
 from database.mongodb import lifespan
+from core.config import settings
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(
-    title="TutorAI Application",
-    description="This is a Tutor AI Application",
+    title="TutorAI Application", 
+    description="A simple TutorAI application.", 
     version="1.0.0",
     lifespan=lifespan
 )
-#register all routers here
+
+#Enable CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_url],
+    allow_credentials=True,
+    allow_headers=["*"],
+    allow_methods=["*"]
+)
+
+# Register all routers here
 app.include_router(AuthRouter)
-@app.get("/",tags=["Root"]) #endpoint
-async def  root():#function
-    return {"message": "Hello World"}#json format(key and value ,enclosed in curly braces)
+app.include_router(GeminiAIRouter)
+app.include_router(AutoregressiveRouter)
+app.include_router(TransformerRouter)
+app.include_router(DecodingRouter)
+app.include_router(EmbeddingRouter)
+
+@app.get("/", tags=["Root"])
+async def root():
+    return {"message": "Hello World"}

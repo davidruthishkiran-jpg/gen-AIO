@@ -12,9 +12,8 @@ async def dbDisconnect():
     await client.close()
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    await app.state.db=await dbConnect()
+    app.state.db=await dbConnect()
     try:
         yield
     finally:
         await dbDisconnect()
-
